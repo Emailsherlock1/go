@@ -158,6 +158,18 @@ changes, err := es.Domains.Changes(ctx, "acme.com", nil)
 steps, err := es.Domains.NextSteps(ctx, "acme.com") // steps.UnalignedSources, steps.Findings
 ```
 
+## Lookalike candidates
+
+Free, no credits. `Candidates` lists the lookalikes of a domain that one of your
+brands watches, highest risk first. It needs lookalike monitoring on your
+account. While `Status` is `scanning`, an empty list means the first check has
+not finished yet:
+
+```go
+res, err := es.Lookalike.Candidates(ctx, "acme.com")
+for _, c := range res.Candidates { fmt.Println(c.Domain, c.GetRiskScore(), c.State) }
+```
+
 ## Impersonation
 
 Score whether a sender poses as one of your people or partners. This call

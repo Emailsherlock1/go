@@ -4,6 +4,7 @@ api_domain_reports.go
 api_domain_setup.go
 api_guard.go
 api_impersonation.go
+api_lookalike_monitoring.go
 api_verify.go
 client.go
 configuration.go
@@ -43,7 +44,9 @@ model_list_checks_200_response.go
 model_list_dmarc_reports_200_response.go
 model_list_dmarc_sources_200_response.go
 model_list_domain_changes_200_response.go
+model_list_lookalike_candidates_200_response.go
 model_list_tls_rpt_reports_200_response.go
+model_lookalike_candidate_resource.go
 model_next_steps_resource.go
 model_next_steps_resource_findings_inner.go
 model_next_steps_resource_ladder.go
