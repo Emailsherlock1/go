@@ -309,6 +309,65 @@ func TestDomainsNextSteps(t *testing.T) {
 	}
 }
 
+// --- Lookalike ---
+
+func TestLookalikeCandidates(t *testing.T) {
+	c, got, done := newRecordingClient(t, 200,
+		`{"domain":"bücher.example","brand":"Bücher","status":"active","watched_count":412,"evidence_unlocked":false,"evidence_note":"Needs Monitor Premium.","dashboard_url":"https://hostsherlock.com/admin/my/lookalike?brandId=42","count":1,"candidates":[{"domain":"bucher.example","display_domain":null,"risk_score":72,"risk_band":"high","state":"mail_capable","threat":true,"summary":"Has a live mail server (MX active).","signals":["MX active","new registration"],"forwards_to_brand":false}]}`,
+		nil)
+	defer done()
+
+	res, err := c.Lookalike.Candidates(context.Background(), "bücher.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertRequest(t, got, "GET", "/v1/lookalike/b%C3%BCcher.example/candidates", "")
+	if res.GetStatus() != "active" || res.GetWatchedCount() != 412 || res.GetCount() != 1 || len(res.Candidates) != 1 {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+	cand := res.Candidates[0]
+	if cand.Domain != "bucher.example" || cand.GetRiskScore() != 72 || cand.GetRiskBand() != "high" ||
+		cand.State != "mail_capable" || !cand.Threat || len(cand.Signals) != 2 || cand.ForwardsToBrand {
+		t.Errorf("unexpected candidate: %+v", cand)
+	}
+}
+
+func TestLookalikeCandidatesErrors(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		code   string
+		check  func(*APIError) bool
+	}{
+		{401, "unauthorized", func(e *APIError) bool { return e.IsUnauthorized() }},
+		{403, "forbidden", func(e *APIError) bool { return e.IsForbidden() }},
+		{404, "not_found", func(e *APIError) bool { return e.StatusCode == 404 }},
+		{500, "internal_error", func(e *APIError) bool { return e.StatusCode == 500 }},
+	} {
+		c, _, done := newRecordingClient(t, tc.status,
+			`{"error":{"code":"`+tc.code+`","message":"Refused."}}`, nil)
+		_, err := c.Lookalike.Candidates(context.Background(), "d.example")
+		done()
+		apiErr, ok := err.(*APIError)
+		if !ok {
+			t.Fatalf("%d: want *APIError, got %T", tc.status, err)
+		}
+		if apiErr.StatusCode != tc.status || apiErr.Code != tc.code || apiErr.Message != "Refused." || !tc.check(apiErr) {
+			t.Errorf("%d: unexpected error: %+v", tc.status, apiErr)
+		}
+	}
+}
+
+func TestLookalikeCandidatesInvalidResponse(t *testing.T) {
+	c, _, done := newRecordingClient(t, 200, `{"candidates":[{"domain":"x.example"}]}`, nil)
+	defer done()
+
+	_, err := c.Lookalike.Candidates(context.Background(), "d.example")
+	apiErr, ok := err.(*APIError)
+	if !ok || apiErr.Code != "invalid_response" || apiErr.StatusCode != 200 {
+		t.Errorf("want invalid_response with status 200, got %#v", err)
+	}
+}
+
 // --- Impersonation ---
 
 func impersonationRequest() ImpersonationRequest {
@@ -471,6 +530,7 @@ func TestNewEndpointsMissingKey(t *testing.T) {
 		"TLSRPT.Reports":               func() error { _, err := c.TLSRPT.Reports(ctx, "d.example", nil); return err },
 		"Domains.Changes":              func() error { _, err := c.Domains.Changes(ctx, "d.example", nil); return err },
 		"Domains.NextSteps":            func() error { _, err := c.Domains.NextSteps(ctx, "d.example"); return err },
+		"Lookalike.Candidates":         func() error { _, err := c.Lookalike.Candidates(ctx, "d.example"); return err },
 		"Impersonation.Analyze":        func() error { _, err := c.Impersonation.Analyze(ctx, impersonationRequest()); return err },
 	} {
 		apiErr, ok := call().(*APIError)

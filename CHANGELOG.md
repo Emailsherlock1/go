@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+
+- `es.Lookalike.Candidates(ctx, domain)`: the lookalikes of a domain one of your brands watches, highest risk first, with the scan status. Free, needs lookalike monitoring on your account.
+
+### Changed
+
+- The raw client in `genclient` is regenerated from the current spec: the new lookalike endpoint and models, and a longer doc comment on the batch job's `results`.
+
 ## 0.5.0
 
 ### Added

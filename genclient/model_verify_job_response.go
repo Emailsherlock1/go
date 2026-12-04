@@ -32,7 +32,7 @@ type VerifyJobResponse struct {
 	CreatedAt string `json:"created_at"`
 	// When the results are purged (ISO 8601, 7 days after submit).
 	ExpiresAt string `json:"expires_at"`
-	// One entry per submitted address, in order. Present only when status is completed. Entries are verify results, or per-item errors ({email, error}) for addresses that could not be processed.
+	// One entry per submitted address, in order. Present only when status is completed. Entries are verify results, or per-item errors ({email, error}) for addresses that could not be processed. error is invalid_email (not a valid address, never charged), verify_unavailable (the address could not be verified, credits charged for it are refunded) or account_suspended (the account was suspended while the job ran, so the address was never checked and credits charged for it are refunded).
 	Results []map[string]interface{} `json:"results,omitempty"`
 }
 

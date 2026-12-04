@@ -6,7 +6,7 @@
 // The HTTP client and models are generated from the OpenAPI spec (sub-package
 // genclient); this package is a thin sugar layer over it: APIError with IsXxx
 // predicates, ProbeCreditsRemaining / ValidationsRemaining / LastRateLimit, an env-var key fallback, and
-// the Verify, Guard, Deliverability, DMARC, TLSRPT, Domains and Impersonation
+// the Verify, Guard, Deliverability, DMARC, TLSRPT, Domains, Lookalike and Impersonation
 // services.
 package emailsherlock
 
@@ -23,7 +23,7 @@ import (
 
 const (
 	defaultBaseURL = "https://api.emailsherlock.com"
-	version        = "0.5.0"
+	version        = "0.6.0"
 )
 
 // Client talks to the EmailSherlock API. Create one with New. It is safe for
@@ -44,6 +44,8 @@ type Client struct {
 	TLSRPT *TLSRPTService
 	// Domains holds the timeline and next-steps endpoints of a domain.
 	Domains *DomainsService
+	// Lookalike holds the lookalike monitoring endpoints.
+	Lookalike *LookalikeService
 	// Impersonation holds the impersonation scoring endpoint.
 	Impersonation *ImpersonationService
 
@@ -148,6 +150,7 @@ func newFromConfig(apiKey string, cfg config) *Client {
 	c.DMARC = &DMARCService{client: c}
 	c.TLSRPT = &TLSRPTService{client: c}
 	c.Domains = &DomainsService{client: c}
+	c.Lookalike = &LookalikeService{client: c}
 	c.Impersonation = &ImpersonationService{client: c}
 	return c
 }
