@@ -17,7 +17,7 @@ import (
 // checks if the DmarcSetupResourceWatchSlots type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &DmarcSetupResourceWatchSlots{}
 
-// DmarcSetupResourceWatchSlots How many domains your account watches, and how many your plan allows (null: no limit).
+// DmarcSetupResourceWatchSlots How many domains count against the limit that applies to your account, and that limit (null: no limit).
 type DmarcSetupResourceWatchSlots struct {
 	Used *int32 `json:"used,omitempty"`
 	Max NullableInt32 `json:"max,omitempty"`

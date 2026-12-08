@@ -2,6 +2,7 @@ api_account.go
 api_deliverability.go
 api_domain_reports.go
 api_domain_setup.go
+api_domains.go
 api_guard.go
 api_impersonation.go
 api_lookalike_monitoring.go
@@ -54,6 +55,9 @@ model_next_steps_resource_ladder_steps_inner.go
 model_next_steps_resource_policy.go
 model_next_steps_resource_unaligned_sources_inner.go
 model_next_steps_resource_unaligned_sources_inner_dkim_records_inner.go
+model_parked_domain_resource.go
+model_parked_domain_resource_forgeable.go
+model_parked_domain_resource_signals_inner.go
 model_set_check_webhook_request.go
 model_tls_rpt_report_resource.go
 model_tls_rpt_report_resource_policies_inner.go
