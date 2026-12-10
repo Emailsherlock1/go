@@ -31,6 +31,15 @@ type (
 	DomainChange = genclient.DomainChangeResource
 	// NextSteps is what to change next on a domain you own.
 	NextSteps = genclient.NextStepsResource
+	// ParkedDomain is the answer of Domains.Parking: whether a domain is
+	// parked, on which network, on what evidence, and which of its DNS
+	// records stop others sending mail in its name.
+	ParkedDomain = genclient.ParkedDomainResource
+	// ParkedDomainSignal is one piece of evidence the parked verdict rests on.
+	ParkedDomainSignal = genclient.ParkedDomainResourceSignalsInner
+	// ParkedDomainForgeable holds the three records that tell receivers to
+	// refuse mail sent in the domain's name.
+	ParkedDomainForgeable = genclient.ParkedDomainResourceForgeable
 )
 
 // DMARCSummaryParams holds the optional query parameters of DMARC.Summary.
@@ -199,8 +208,10 @@ func (s *TLSRPTService) Reports(ctx context.Context, domain string, params *TLSR
 	return do(s.client, v, r, e)
 }
 
-// DomainsService groups the endpoints about a domain you watch or own. Reached
-// as Client.Domains. These calls consume no credits.
+// DomainsService groups the endpoints about one domain. Reached as
+// Client.Domains. Changes and NextSteps read a domain you watch or own and
+// consume no credits; Parking reads any domain and is charged like a standard
+// verify.
 type DomainsService struct {
 	client *Client
 }
@@ -232,5 +243,17 @@ func (s *DomainsService) NextSteps(ctx context.Context, domain string) (*NextSte
 		return nil, err
 	}
 	v, r, e := s.client.api.DomainReportsAPI.GetDomainNextSteps(ctx, domain).Execute()
+	return do(s.client, v, r, e)
+}
+
+// Parking reads whether any domain is parked, on which parking network, on
+// what evidence, and whether its DNS records stop others sending mail in its
+// name. It is charged like a standard verify. A domain not crawled yet answers
+// with Status "pending", every other field null or empty, and is not charged.
+func (s *DomainsService) Parking(ctx context.Context, domain string) (*ParkedDomain, error) {
+	if err := s.client.ensureKey(); err != nil {
+		return nil, err
+	}
+	v, r, e := s.client.api.DomainsAPI.GetDomainParking(ctx, domain).Execute()
 	return do(s.client, v, r, e)
 }

@@ -23,7 +23,7 @@ import (
 
 const (
 	defaultBaseURL = "https://api.emailsherlock.com"
-	version        = "0.6.0"
+	version        = "0.7.0"
 )
 
 // Client talks to the EmailSherlock API. Create one with New. It is safe for
@@ -42,7 +42,7 @@ type Client struct {
 	DMARC *DMARCService
 	// TLSRPT holds the TLS-RPT report endpoint.
 	TLSRPT *TLSRPTService
-	// Domains holds the timeline and next-steps endpoints of a domain.
+	// Domains holds the timeline, next-steps and parking endpoints of a domain.
 	Domains *DomainsService
 	// Lookalike holds the lookalike monitoring endpoints.
 	Lookalike *LookalikeService

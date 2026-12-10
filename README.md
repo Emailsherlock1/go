@@ -158,6 +158,28 @@ changes, err := es.Domains.Changes(ctx, "acme.com", nil)
 steps, err := es.Domains.NextSteps(ctx, "acme.com") // steps.UnalignedSources, steps.Findings
 ```
 
+## Parked domains
+
+`Parking` reads whether any domain is parked, on which parking network, on what
+evidence, and whether its DNS records stop others sending mail in its name. It
+works for any domain, not only the ones you watch, and is charged like one
+standard verify: free within your monthly verify allowance (unlimited on a paid
+plan), then credits. While we have not crawled the domain yet, `Status` is
+`pending`, every other field is null or empty, and the call is not charged; for a
+domain new to us the crawl is queued, so ask again in a few minutes:
+
+```go
+res, err := es.Domains.Parking(ctx, "example-parked.com")
+fmt.Println(res.GetStatus(), res.GetParked(), res.GetNetwork())
+for _, s := range res.Signals { fmt.Println(s.GetType(), s.GetValue()) } // asn AS395082
+if f, ok := res.GetForgeableOk(); ok { fmt.Println(f.GetNullMx(), f.GetDmarcEnforced()) }
+```
+
+With no allowance and no credits left the error reports `IsInsufficientCredits()`
+(402), with a sandbox key `IsForbidden()`, for a path that holds no domain name
+status 422, and once your account queued its daily number of crawls for new
+domains `IsRateLimited()` (429, with `RetryAfter`).
+
 ## Lookalike candidates
 
 Free, no credits. `Candidates` lists the lookalikes of a domain that one of your

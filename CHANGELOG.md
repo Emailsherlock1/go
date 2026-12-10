@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+
+- `es.Domains.Parking(ctx, domain)`: whether a domain is parked, on which parking network, on what evidence, and whether its DNS records stop others sending mail in its name (`GET /v1/domains/{domain}/parking`). Works for any domain and is charged like one standard verify; a `pending` answer is not charged. Aliases `ParkedDomain`, `ParkedDomainSignal` and `ParkedDomainForgeable`.
+
+### Changed
+
+- The raw client in `genclient` is regenerated from the current spec: the new parking endpoint (`DomainsAPI`) and models, and a reworded doc comment on `DmarcSetupResourceWatchSlots`.
+
 ## 0.6.0
 
 ### Added

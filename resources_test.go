@@ -542,3 +542,76 @@ func TestNewEndpointsMissingKey(t *testing.T) {
 		t.Errorf("no request may be sent without a key, got %d", calls)
 	}
 }
+
+// --- Domains.Parking (EM-5477) ---
+
+func TestDomainsParking(t *testing.T) {
+	c, got, done := newRecordingClient(t, 200,
+		`{"domain":"bücher.example","status":"known","parked":true,"resolves":true,"network":"Bodis","signals":[{"type":"asn","value":"AS395082"}],"forgeable":{"spf_only_fail_all":false,"null_mx":null,"dmarc_enforced":false},"checked_at":"2026-12-07T21:39:49+00:00"}`,
+		map[string]string{"X-Probe-Credits-Remaining": "12", "X-Validations-Remaining": "88"})
+	defer done()
+
+	res, err := c.Domains.Parking(context.Background(), "bücher.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertRequest(t, got, "GET", "/v1/domains/b%C3%BCcher.example/parking", "")
+	if res.GetStatus() != "known" || !res.GetParked() || !res.GetResolves() || res.GetNetwork() != "Bodis" {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+	if len(res.Signals) != 1 || res.Signals[0].GetType() != "asn" || res.Signals[0].GetValue() != "AS395082" {
+		t.Errorf("unexpected signals: %+v", res.Signals)
+	}
+	f, ok := res.GetForgeableOk()
+	if !ok || f.GetSpfOnlyFailAll() || f.GetDmarcEnforced() || f.NullMx.Get() != nil {
+		t.Errorf("unexpected forgeable: %+v", f)
+	}
+	if p := c.ProbeCreditsRemaining(); p == nil || *p != 12 {
+		t.Errorf("probe credits not captured: %v", p)
+	}
+	if v := c.ValidationsRemaining(); v == nil || *v != 88 {
+		t.Errorf("validations not captured: %v", v)
+	}
+}
+
+func TestDomainsParkingPending(t *testing.T) {
+	c, _, done := newRecordingClient(t, 200,
+		`{"domain":"new.example","status":"pending","parked":null,"resolves":null,"network":null,"signals":[],"forgeable":null,"checked_at":null}`,
+		nil)
+	defer done()
+
+	res, err := c.Domains.Parking(context.Background(), "new.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.GetStatus() != "pending" || res.Parked.Get() != nil || res.Forgeable.Get() != nil || len(res.Signals) != 0 {
+		t.Errorf("unexpected pending result: %+v", res)
+	}
+}
+
+func TestDomainsParkingErrors(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		code   string
+		check  func(*APIError) bool
+	}{
+		{402, "verify_allowance_exhausted", func(e *APIError) bool { return e.IsInsufficientCredits() }},
+		{403, "forbidden", func(e *APIError) bool { return e.IsForbidden() }},
+		{422, "invalid_request", func(e *APIError) bool { return e.StatusCode == 422 }},
+		{429, "rate_limit_exceeded", func(e *APIError) bool {
+			return e.IsRateLimited() && e.RetryAfter != nil && *e.RetryAfter == 3600
+		}},
+	} {
+		c, _, done := newRecordingClient(t, tc.status,
+			`{"error":{"code":"`+tc.code+`","message":"Refused."}}`, map[string]string{"Retry-After": "3600"})
+		_, err := c.Domains.Parking(context.Background(), "d.example")
+		done()
+		apiErr, ok := err.(*APIError)
+		if !ok {
+			t.Fatalf("%d: want *APIError, got %T", tc.status, err)
+		}
+		if apiErr.StatusCode != tc.status || apiErr.Code != tc.code || apiErr.Message != "Refused." || !tc.check(apiErr) {
+			t.Errorf("%d: unexpected error: %+v", tc.status, apiErr)
+		}
+	}
+}

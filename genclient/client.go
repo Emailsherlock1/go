@@ -57,6 +57,8 @@ type APIClient struct {
 
 	DomainSetupAPI *DomainSetupAPIService
 
+	DomainsAPI *DomainsAPIService
+
 	GuardAPI *GuardAPIService
 
 	ImpersonationAPI *ImpersonationAPIService
@@ -86,6 +88,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.DeliverabilityAPI = (*DeliverabilityAPIService)(&c.common)
 	c.DomainReportsAPI = (*DomainReportsAPIService)(&c.common)
 	c.DomainSetupAPI = (*DomainSetupAPIService)(&c.common)
+	c.DomainsAPI = (*DomainsAPIService)(&c.common)
 	c.GuardAPI = (*GuardAPIService)(&c.common)
 	c.ImpersonationAPI = (*ImpersonationAPIService)(&c.common)
 	c.LookalikeMonitoringAPI = (*LookalikeMonitoringAPIService)(&c.common)
