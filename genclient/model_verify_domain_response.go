@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -53,6 +52,7 @@ type VerifyDomainResponse struct {
 	Blocked *bool `json:"blocked,omitempty"`
 	// A short public-facing label explaining why the domain is blocked (e.g. \"confirmed phishing\"), when the admin set one. Null unless blocked and a label was recorded. Never carries internal notes.
 	BlockedLabel NullableString `json:"blocked_label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyDomainResponse VerifyDomainResponse
@@ -770,6 +770,11 @@ func (o VerifyDomainResponse) ToMap() (map[string]interface{}, error) {
 	if o.BlockedLabel.IsSet() {
 		toSerialize["blocked_label"] = o.BlockedLabel.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -797,15 +802,35 @@ func (o *VerifyDomainResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyDomainResponse := _VerifyDomainResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyDomainResponse)
+	err = json.Unmarshal(data, &varVerifyDomainResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyDomainResponse(varVerifyDomainResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "types")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "spf")
+		delete(additionalProperties, "dkim")
+		delete(additionalProperties, "dmarc")
+		delete(additionalProperties, "dmarc_policy")
+		delete(additionalProperties, "mta_sts")
+		delete(additionalProperties, "tls_rpt")
+		delete(additionalProperties, "bimi")
+		delete(additionalProperties, "dane")
+		delete(additionalProperties, "blacklists")
+		delete(additionalProperties, "dnssec")
+		delete(additionalProperties, "caa")
+		delete(additionalProperties, "blocked")
+		delete(additionalProperties, "blocked_label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

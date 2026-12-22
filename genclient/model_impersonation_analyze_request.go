@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -31,6 +30,7 @@ type ImpersonationAnalyzeRequest struct {
 	Dmarc NullableString `json:"dmarc,omitempty"`
 	// The people and organisations a sender may pose as: executives, suppliers, partners. At most 50 per call. List the domains and addresses each one really sends from; without them, genuine mail from that identity scores like a forgery.
 	Protected []ImpersonationAnalyzeRequestProtectedInner `json:"protected"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ImpersonationAnalyzeRequest ImpersonationAnalyzeRequest
@@ -249,6 +249,11 @@ func (o ImpersonationAnalyzeRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["dmarc"] = o.Dmarc.Get()
 	}
 	toSerialize["protected"] = o.Protected
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -277,15 +282,24 @@ func (o *ImpersonationAnalyzeRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varImpersonationAnalyzeRequest := _ImpersonationAnalyzeRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varImpersonationAnalyzeRequest)
+	err = json.Unmarshal(data, &varImpersonationAnalyzeRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ImpersonationAnalyzeRequest(varImpersonationAnalyzeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "display_name")
+		delete(additionalProperties, "reply_to")
+		delete(additionalProperties, "dmarc")
+		delete(additionalProperties, "protected")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

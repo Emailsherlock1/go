@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -50,6 +49,7 @@ type DmarcSourceResource struct {
 	// Monitor Premium only. Messages that passed DKIM in alignment.
 	DkimAlignedMessages int32 `json:"dkim_aligned_messages"`
 	Dispositions DmarcSourceResourceDispositions `json:"dispositions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DmarcSourceResource DmarcSourceResource
@@ -477,6 +477,11 @@ func (o DmarcSourceResource) ToMap() (map[string]interface{}, error) {
 	toSerialize["spf_aligned_messages"] = o.SpfAlignedMessages
 	toSerialize["dkim_aligned_messages"] = o.DkimAlignedMessages
 	toSerialize["dispositions"] = o.Dispositions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -518,15 +523,34 @@ func (o *DmarcSourceResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDmarcSourceResource := _DmarcSourceResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDmarcSourceResource)
+	err = json.Unmarshal(data, &varDmarcSourceResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DmarcSourceResource(varDmarcSourceResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "section")
+		delete(additionalProperties, "message_count")
+		delete(additionalProperties, "aligned_messages")
+		delete(additionalProperties, "address_count")
+		delete(additionalProperties, "ips")
+		delete(additionalProperties, "asn")
+		delete(additionalProperties, "asn_name")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "is_new")
+		delete(additionalProperties, "spf_aligned_messages")
+		delete(additionalProperties, "dkim_aligned_messages")
+		delete(additionalProperties, "dispositions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

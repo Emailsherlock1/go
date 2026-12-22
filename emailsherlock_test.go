@@ -116,6 +116,53 @@ func TestUnauthorized(t *testing.T) {
 
 // EM-4994: a 2xx body the generated models refuse (here without the required
 // freshness) is a response problem, not a network one.
+// Regression (EM-5824): a field the API adds after this release reaches the
+// models as an unknown key. From 0.3.0 to 0.7.0 every model refused it, so each call
+// ended in invalid_response; now the key lands in AdditionalProperties.
+func TestSingleAcceptsAFieldThisVersionDoesNotKnow(t *testing.T) {
+	c, srv := newTestClient(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"email":"jane@acme.com","result":"valid","mx":true,"mx_checked":true,"disposable":false,"role":false,"catch_all":false,"relay":false,"parked":false,"spam_trap":false,"freshness":"fresh","decision":{"recommendation":"allow","reasons":["mailbox_accepts"],"next_review":"later"}}`))
+	})
+	defer srv.Close()
+
+	got, err := c.Verify.Single(context.Background(), "jane@acme.com")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.Result != "valid" || !got.Mx {
+		t.Errorf("known fields not decoded: %+v", got)
+	}
+	if got.AdditionalProperties["mx_checked"] != true {
+		t.Errorf("unknown top-level field not kept: %v", got.AdditionalProperties)
+	}
+	if got.Decision.AdditionalProperties["next_review"] != "later" {
+		t.Errorf("unknown nested field not kept: %v", got.Decision.AdditionalProperties)
+	}
+}
+
+// The batch items are a oneOf of a verify result and a per-address error. An
+// unknown field on either must not make both branches fail or both match.
+func TestBatchAcceptsAFieldThisVersionDoesNotKnow(t *testing.T) {
+	c, srv := newTestClient(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"results":[{"email":"jane@acme.com","result":"valid","mx":true,"mx_checked":true,"disposable":false,"role":false,"catch_all":false,"relay":false,"parked":false,"spam_trap":false,"freshness":"fresh","decision":{"recommendation":"allow","reasons":["mailbox_accepts"]}},{"email":"nope@","error":"invalid_email","hint":"no domain"}],"batch_meta":{"size":2}}`))
+	})
+	defer srv.Close()
+
+	got, err := c.Verify.Batch(context.Background(), []string{"jane@acme.com", "nope@"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(got.Results) != 2 {
+		t.Fatalf("want 2 results, got %d", len(got.Results))
+	}
+	if !IsVerifyResult(got.Results[0]) || got.Results[0].VerifyResultResponse.AdditionalProperties["mx_checked"] != true {
+		t.Errorf("first item should be a verify result keeping mx_checked: %+v", got.Results[0])
+	}
+	if IsVerifyResult(got.Results[1]) || got.Results[1].BatchItemError.Error != "invalid_email" {
+		t.Errorf("second item should be the invalid_email error: %+v", got.Results[1])
+	}
+}
+
 func TestResponseTheModelsRefuseIsInvalidResponse(t *testing.T) {
 	c, srv := newTestClient(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"email":"jane@acme.com","result":"valid","mx":true,"disposable":false,"role":false,"catch_all":false,"relay":false,"parked":false,"spam_trap":false,"score":0.95,"decision":{"recommendation":"allow","reasons":["mailbox_accepts"]}}`))

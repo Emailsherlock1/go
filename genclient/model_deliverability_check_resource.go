@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -47,6 +46,7 @@ type DeliverabilityCheckResource struct {
 	VerdictBand string `json:"verdict_band"`
 	// True when the message was forwarded inline (pasted into a new mail) rather than as an attachment. The original headers are gone, so `score` and `verdict_band` describe the mailbox of whoever forwarded it, not the original sender. The latest-verdict gate and the `latest_verdict` of the address list skip such checks.
 	ForwardedInline bool `json:"forwarded_inline"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeliverabilityCheckResource DeliverabilityCheckResource
@@ -511,6 +511,11 @@ func (o DeliverabilityCheckResource) ToMap() (map[string]interface{}, error) {
 	toSerialize["score"] = o.Score
 	toSerialize["verdict_band"] = o.VerdictBand
 	toSerialize["forwarded_inline"] = o.ForwardedInline
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -545,15 +550,32 @@ func (o *DeliverabilityCheckResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDeliverabilityCheckResource := _DeliverabilityCheckResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeliverabilityCheckResource)
+	err = json.Unmarshal(data, &varDeliverabilityCheckResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeliverabilityCheckResource(varDeliverabilityCheckResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "address_id")
+		delete(additionalProperties, "address_label")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "received_at")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "from_domain")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "sending_ip")
+		delete(additionalProperties, "message_id")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "verdict_band")
+		delete(additionalProperties, "forwarded_inline")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

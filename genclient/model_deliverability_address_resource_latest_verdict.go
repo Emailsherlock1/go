@@ -23,7 +23,10 @@ type DeliverabilityAddressResourceLatestVerdict struct {
 	Score *int32 `json:"score,omitempty"`
 	VerdictBand *string `json:"verdict_band,omitempty"`
 	ReceivedAt *string `json:"received_at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeliverabilityAddressResourceLatestVerdict DeliverabilityAddressResourceLatestVerdict
 
 // NewDeliverabilityAddressResourceLatestVerdict instantiates a new DeliverabilityAddressResourceLatestVerdict object
 // This constructor will assign default values to properties that have it defined,
@@ -192,7 +195,36 @@ func (o DeliverabilityAddressResourceLatestVerdict) ToMap() (map[string]interfac
 	if !IsNil(o.ReceivedAt) {
 		toSerialize["received_at"] = o.ReceivedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeliverabilityAddressResourceLatestVerdict) UnmarshalJSON(data []byte) (err error) {
+	varDeliverabilityAddressResourceLatestVerdict := _DeliverabilityAddressResourceLatestVerdict{}
+
+	err = json.Unmarshal(data, &varDeliverabilityAddressResourceLatestVerdict)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeliverabilityAddressResourceLatestVerdict(varDeliverabilityAddressResourceLatestVerdict)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "check_id")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "verdict_band")
+		delete(additionalProperties, "received_at")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeliverabilityAddressResourceLatestVerdict struct {

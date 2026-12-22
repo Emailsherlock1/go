@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -24,6 +23,7 @@ type DeliverabilityWebhookResource struct {
 	// The check address the webhook belongs to.
 	AddressId int32 `json:"address_id"`
 	Webhook NullableDeliverabilityWebhookResourceWebhook `json:"webhook,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeliverabilityWebhookResource DeliverabilityWebhookResource
@@ -126,6 +126,11 @@ func (o DeliverabilityWebhookResource) ToMap() (map[string]interface{}, error) {
 	if o.Webhook.IsSet() {
 		toSerialize["webhook"] = o.Webhook.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -153,15 +158,21 @@ func (o *DeliverabilityWebhookResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDeliverabilityWebhookResource := _DeliverabilityWebhookResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeliverabilityWebhookResource)
+	err = json.Unmarshal(data, &varDeliverabilityWebhookResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeliverabilityWebhookResource(varDeliverabilityWebhookResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "address_id")
+		delete(additionalProperties, "webhook")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

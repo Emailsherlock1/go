@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -27,6 +26,7 @@ type AccountStatusResponse struct {
 	Plan NullableString `json:"plan,omitempty"`
 	// Whether the key is a sandbox key (es_test_).
 	Sandbox bool `json:"sandbox"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountStatusResponse AccountStatusResponse
@@ -181,6 +181,11 @@ func (o AccountStatusResponse) ToMap() (map[string]interface{}, error) {
 		toSerialize["plan"] = o.Plan.Get()
 	}
 	toSerialize["sandbox"] = o.Sandbox
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *AccountStatusResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountStatusResponse := _AccountStatusResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountStatusResponse)
+	err = json.Unmarshal(data, &varAccountStatusResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountStatusResponse(varAccountStatusResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "credits")
+		delete(additionalProperties, "rate_limit")
+		delete(additionalProperties, "plan")
+		delete(additionalProperties, "sandbox")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -30,7 +30,10 @@ type DmarcSetupResourceRecord struct {
 	Current NullableString `json:"current,omitempty"`
 	// For a subdomain taking over the record of its parent: the DNS name each external report address in value has to answer so its reports keep arriving, at that receiver or as a wildcard entry there. Empty when value names no external address.
 	ReportAuthorizationNames []string `json:"report_authorization_names,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DmarcSetupResourceRecord DmarcSetupResourceRecord
 
 // NewDmarcSetupResourceRecord instantiates a new DmarcSetupResourceRecord object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o DmarcSetupResourceRecord) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReportAuthorizationNames) {
 		toSerialize["report_authorization_names"] = o.ReportAuthorizationNames
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DmarcSetupResourceRecord) UnmarshalJSON(data []byte) (err error) {
+	varDmarcSetupResourceRecord := _DmarcSetupResourceRecord{}
+
+	err = json.Unmarshal(data, &varDmarcSetupResourceRecord)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DmarcSetupResourceRecord(varDmarcSetupResourceRecord)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "host")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "current")
+		delete(additionalProperties, "report_authorization_names")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDmarcSetupResourceRecord struct {

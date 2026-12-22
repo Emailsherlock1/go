@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -66,6 +65,7 @@ type VerifyResultResponse struct {
 	Decision VerifyDecisionResponse `json:"decision"`
 	// Email-Guard only: true when your monthly remote-decision quota is used up and the Verify API declined to run a remote check. The SDK falls back to its local checks (syntax + the bundled disposable list) until the quota resets at the start of next month. false on every normal response. See docs/decisions/email-guard.md.
 	Degraded *bool `json:"degraded,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyResultResponse VerifyResultResponse
@@ -917,6 +917,11 @@ func (o VerifyResultResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Degraded) {
 		toSerialize["degraded"] = o.Degraded
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -954,15 +959,42 @@ func (o *VerifyResultResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyResultResponse := _VerifyResultResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyResultResponse)
+	err = json.Unmarshal(data, &varVerifyResultResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyResultResponse(varVerifyResultResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "result")
+		delete(additionalProperties, "deliverable")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "mx")
+		delete(additionalProperties, "mx_record")
+		delete(additionalProperties, "disposable")
+		delete(additionalProperties, "role")
+		delete(additionalProperties, "catch_all")
+		delete(additionalProperties, "free_email")
+		delete(additionalProperties, "relay")
+		delete(additionalProperties, "relay_provider")
+		delete(additionalProperties, "parked")
+		delete(additionalProperties, "spam_trap")
+		delete(additionalProperties, "spam_trap_type")
+		delete(additionalProperties, "suggested_correction")
+		delete(additionalProperties, "smtp_diagnosis")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "freshness")
+		delete(additionalProperties, "checked_at")
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "decision")
+		delete(additionalProperties, "degraded")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

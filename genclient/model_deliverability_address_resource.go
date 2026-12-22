@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -34,6 +33,7 @@ type DeliverabilityAddressResource struct {
 	LatestVerdict NullableDeliverabilityAddressResourceLatestVerdict `json:"latest_verdict,omitempty"`
 	// When the address was created (ISO-8601).
 	CreatedAt string `json:"created_at"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeliverabilityAddressResource DeliverabilityAddressResource
@@ -266,6 +266,11 @@ func (o DeliverabilityAddressResource) ToMap() (map[string]interface{}, error) {
 		toSerialize["latest_verdict"] = o.LatestVerdict.Get()
 	}
 	toSerialize["created_at"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -298,15 +303,26 @@ func (o *DeliverabilityAddressResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDeliverabilityAddressResource := _DeliverabilityAddressResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeliverabilityAddressResource)
+	err = json.Unmarshal(data, &varDeliverabilityAddressResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeliverabilityAddressResource(varDeliverabilityAddressResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "active")
+		delete(additionalProperties, "has_webhook")
+		delete(additionalProperties, "latest_verdict")
+		delete(additionalProperties, "created_at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

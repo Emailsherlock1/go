@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -32,6 +31,7 @@ type DomainChangeResource struct {
 	// When we recorded the change.
 	CreatedAt string `json:"created_at"`
 	Changes NullableDomainChangeResourceChanges `json:"changes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DomainChangeResource DomainChangeResource
@@ -238,6 +238,11 @@ func (o DomainChangeResource) ToMap() (map[string]interface{}, error) {
 	if o.Changes.IsSet() {
 		toSerialize["changes"] = o.Changes.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -269,15 +274,25 @@ func (o *DomainChangeResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDomainChangeResource := _DomainChangeResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDomainChangeResource)
+	err = json.Unmarshal(data, &varDomainChangeResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DomainChangeResource(varDomainChangeResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "tag")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "created_at")
+		delete(additionalProperties, "changes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

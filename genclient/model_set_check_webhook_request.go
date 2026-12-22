@@ -21,7 +21,10 @@ var _ MappedNullable = &SetCheckWebhookRequest{}
 type SetCheckWebhookRequest struct {
 	// The https endpoint to POST check.completed to. Must resolve to a public address.
 	Url *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetCheckWebhookRequest SetCheckWebhookRequest
 
 // NewSetCheckWebhookRequest instantiates a new SetCheckWebhookRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o SetCheckWebhookRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetCheckWebhookRequest) UnmarshalJSON(data []byte) (err error) {
+	varSetCheckWebhookRequest := _SetCheckWebhookRequest{}
+
+	err = json.Unmarshal(data, &varSetCheckWebhookRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetCheckWebhookRequest(varSetCheckWebhookRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetCheckWebhookRequest struct {

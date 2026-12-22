@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -36,6 +35,7 @@ type DmarcReportResource struct {
 	MessageCount int32 `json:"message_count"`
 	// Messages where neither SPF nor DKIM aligned.
 	FailingCount int32 `json:"failing_count"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DmarcReportResource DmarcReportResource
@@ -275,6 +275,11 @@ func (o DmarcReportResource) ToMap() (map[string]interface{}, error) {
 	toSerialize["policy"] = o.Policy
 	toSerialize["message_count"] = o.MessageCount
 	toSerialize["failing_count"] = o.FailingCount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -309,15 +314,27 @@ func (o *DmarcReportResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDmarcReportResource := _DmarcReportResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDmarcReportResource)
+	err = json.Unmarshal(data, &varDmarcReportResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DmarcReportResource(varDmarcReportResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "reporter")
+		delete(additionalProperties, "report_id")
+		delete(additionalProperties, "date_begin")
+		delete(additionalProperties, "date_end")
+		delete(additionalProperties, "policy")
+		delete(additionalProperties, "message_count")
+		delete(additionalProperties, "failing_count")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

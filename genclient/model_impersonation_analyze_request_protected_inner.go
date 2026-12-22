@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -27,6 +26,7 @@ type ImpersonationAnalyzeRequestProtectedInner struct {
 	Domains []string `json:"domains,omitempty"`
 	// Exact addresses this identity sends from, for a mailbox outside its domains.
 	Addresses []string `json:"addresses,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ImpersonationAnalyzeRequestProtectedInner ImpersonationAnalyzeRequestProtectedInner
@@ -154,6 +154,11 @@ func (o ImpersonationAnalyzeRequestProtectedInner) ToMap() (map[string]interface
 	if !IsNil(o.Addresses) {
 		toSerialize["addresses"] = o.Addresses
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *ImpersonationAnalyzeRequestProtectedInner) UnmarshalJSON(data []byte) (
 
 	varImpersonationAnalyzeRequestProtectedInner := _ImpersonationAnalyzeRequestProtectedInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varImpersonationAnalyzeRequestProtectedInner)
+	err = json.Unmarshal(data, &varImpersonationAnalyzeRequestProtectedInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ImpersonationAnalyzeRequestProtectedInner(varImpersonationAnalyzeRequestProtectedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "domains")
+		delete(additionalProperties, "addresses")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

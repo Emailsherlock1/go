@@ -23,7 +23,10 @@ type DeliverabilityWebhookResourceWebhook struct {
 	Url *string `json:"url,omitempty"`
 	// The HMAC-SHA256 signing secret. Shown once, on create/rotate. Verify X-EmailSherlock-Signature with it.
 	Secret *string `json:"secret,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeliverabilityWebhookResourceWebhook DeliverabilityWebhookResourceWebhook
 
 // NewDeliverabilityWebhookResourceWebhook instantiates a new DeliverabilityWebhookResourceWebhook object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DeliverabilityWebhookResourceWebhook) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Secret) {
 		toSerialize["secret"] = o.Secret
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeliverabilityWebhookResourceWebhook) UnmarshalJSON(data []byte) (err error) {
+	varDeliverabilityWebhookResourceWebhook := _DeliverabilityWebhookResourceWebhook{}
+
+	err = json.Unmarshal(data, &varDeliverabilityWebhookResourceWebhook)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeliverabilityWebhookResourceWebhook(varDeliverabilityWebhookResourceWebhook)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "secret")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeliverabilityWebhookResourceWebhook struct {

@@ -38,7 +38,10 @@ type NextStepsResourceUnalignedSourcesInner struct {
 	SpfInclude NullableString `json:"spf_include,omitempty"`
 	// The DNS records the service's DKIM setup asks for, when the repair is turning DKIM on there and we keep a guide for it. A value the service generates per account stays a <placeholder>.
 	DkimRecords []NextStepsResourceUnalignedSourcesInnerDkimRecordsInner `json:"dkim_records,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _NextStepsResourceUnalignedSourcesInner NextStepsResourceUnalignedSourcesInner
 
 // NewNextStepsResourceUnalignedSourcesInner instantiates a new NextStepsResourceUnalignedSourcesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -437,7 +440,42 @@ func (o NextStepsResourceUnalignedSourcesInner) ToMap() (map[string]interface{},
 	if !IsNil(o.DkimRecords) {
 		toSerialize["dkim_records"] = o.DkimRecords
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *NextStepsResourceUnalignedSourcesInner) UnmarshalJSON(data []byte) (err error) {
+	varNextStepsResourceUnalignedSourcesInner := _NextStepsResourceUnalignedSourcesInner{}
+
+	err = json.Unmarshal(data, &varNextStepsResourceUnalignedSourcesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = NextStepsResourceUnalignedSourcesInner(varNextStepsResourceUnalignedSourcesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "addresses")
+		delete(additionalProperties, "messages")
+		delete(additionalProperties, "aligned_messages")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "why")
+		delete(additionalProperties, "fix")
+		delete(additionalProperties, "spf_include")
+		delete(additionalProperties, "dkim_records")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableNextStepsResourceUnalignedSourcesInner struct {

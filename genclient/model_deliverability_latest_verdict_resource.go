@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -26,6 +25,7 @@ type DeliverabilityLatestVerdictResource struct {
 	// Whether a check that read the original sender has been logged for this address yet. A message forwarded inline does not count: its headers are those of the forwarding mailbox.
 	HasResult bool `json:"has_result"`
 	Verdict NullableDeliverabilityLatestVerdictResourceVerdict `json:"verdict,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeliverabilityLatestVerdictResource DeliverabilityLatestVerdictResource
@@ -154,6 +154,11 @@ func (o DeliverabilityLatestVerdictResource) ToMap() (map[string]interface{}, er
 	if o.Verdict.IsSet() {
 		toSerialize["verdict"] = o.Verdict.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *DeliverabilityLatestVerdictResource) UnmarshalJSON(data []byte) (err er
 
 	varDeliverabilityLatestVerdictResource := _DeliverabilityLatestVerdictResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeliverabilityLatestVerdictResource)
+	err = json.Unmarshal(data, &varDeliverabilityLatestVerdictResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeliverabilityLatestVerdictResource(varDeliverabilityLatestVerdictResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "address_id")
+		delete(additionalProperties, "has_result")
+		delete(additionalProperties, "verdict")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

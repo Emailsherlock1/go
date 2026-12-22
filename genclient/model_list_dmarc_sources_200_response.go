@@ -28,7 +28,10 @@ type ListDmarcSources200Response struct {
 	// The offset of the next page. Null on the last page, and past the offset limit of 100000.
 	NextOffset NullableInt32 `json:"next_offset,omitempty"`
 	Sources []DmarcSourceResource `json:"sources,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListDmarcSources200Response ListDmarcSources200Response
 
 // NewListDmarcSources200Response instantiates a new ListDmarcSources200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -312,7 +315,39 @@ func (o ListDmarcSources200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Sources) {
 		toSerialize["sources"] = o.Sources
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListDmarcSources200Response) UnmarshalJSON(data []byte) (err error) {
+	varListDmarcSources200Response := _ListDmarcSources200Response{}
+
+	err = json.Unmarshal(data, &varListDmarcSources200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListDmarcSources200Response(varListDmarcSources200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "range_days")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "offset")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "next_offset")
+		delete(additionalProperties, "sources")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListDmarcSources200Response struct {

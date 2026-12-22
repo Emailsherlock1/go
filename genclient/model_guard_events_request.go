@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -23,6 +22,7 @@ var _ MappedNullable = &GuardEventsRequest{}
 type GuardEventsRequest struct {
 	// Guard decision events to record. Non-empty, capped per the batch limit. Each item: {domain?, verdict, action, reasons[], degraded, source, integration?, lib_version?, spec_version?, property_key?}. The full email address is never sent, only the domain. property_key is the optional public site-key of a property (EM-998); when it matches one of your properties the event is attributed to it, otherwise the event still records at the account level.
 	Events []map[string]interface{} `json:"events"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GuardEventsRequest GuardEventsRequest
@@ -80,6 +80,11 @@ func (o GuardEventsRequest) MarshalJSON() ([]byte, error) {
 func (o GuardEventsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["events"] = o.Events
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GuardEventsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varGuardEventsRequest := _GuardEventsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGuardEventsRequest)
+	err = json.Unmarshal(data, &varGuardEventsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GuardEventsRequest(varGuardEventsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "events")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

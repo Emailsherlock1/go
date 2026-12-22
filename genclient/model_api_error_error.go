@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -27,6 +26,7 @@ type ApiErrorError struct {
 	Message string `json:"message"`
 	// The X-Request-Id of this call. Sent with internal_error.
 	RequestId *string `json:"request_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiErrorError ApiErrorError
@@ -145,6 +145,11 @@ func (o ApiErrorError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RequestId) {
 		toSerialize["request_id"] = o.RequestId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *ApiErrorError) UnmarshalJSON(data []byte) (err error) {
 
 	varApiErrorError := _ApiErrorError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiErrorError)
+	err = json.Unmarshal(data, &varApiErrorError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiErrorError(varApiErrorError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "request_id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

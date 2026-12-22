@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -29,6 +28,7 @@ type ImpersonationAnalyzeResponse struct {
 	Identity NullableString `json:"identity,omitempty"`
 	// Why the score is what it is, heaviest first. Empty when the risk is none.
 	Reasons []ImpersonationAnalyzeResponseReasonsInner `json:"reasons"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ImpersonationAnalyzeResponse ImpersonationAnalyzeResponse
@@ -183,6 +183,11 @@ func (o ImpersonationAnalyzeResponse) ToMap() (map[string]interface{}, error) {
 		toSerialize["identity"] = o.Identity.Get()
 	}
 	toSerialize["reasons"] = o.Reasons
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -212,15 +217,23 @@ func (o *ImpersonationAnalyzeResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varImpersonationAnalyzeResponse := _ImpersonationAnalyzeResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varImpersonationAnalyzeResponse)
+	err = json.Unmarshal(data, &varImpersonationAnalyzeResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ImpersonationAnalyzeResponse(varImpersonationAnalyzeResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "risk")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "identity")
+		delete(additionalProperties, "reasons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

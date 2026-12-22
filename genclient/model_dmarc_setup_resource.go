@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -29,6 +28,7 @@ type DmarcSetupResource struct {
 	Record NullableDmarcSetupResourceRecord `json:"record,omitempty"`
 	DnsProvider NullableDmarcSetupResourceDnsProvider `json:"dns_provider,omitempty"`
 	WatchSlots DmarcSetupResourceWatchSlots `json:"watch_slots"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DmarcSetupResource DmarcSetupResource
@@ -254,6 +254,11 @@ func (o DmarcSetupResource) ToMap() (map[string]interface{}, error) {
 		toSerialize["dns_provider"] = o.DnsProvider.Get()
 	}
 	toSerialize["watch_slots"] = o.WatchSlots
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,25 @@ func (o *DmarcSetupResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDmarcSetupResource := _DmarcSetupResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDmarcSetupResource)
+	err = json.Unmarshal(data, &varDmarcSetupResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DmarcSetupResource(varDmarcSetupResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "confirmed")
+		delete(additionalProperties, "record")
+		delete(additionalProperties, "dns_provider")
+		delete(additionalProperties, "watch_slots")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -21,7 +21,10 @@ var _ MappedNullable = &NextStepsResourceFindingsInner{}
 type NextStepsResourceFindingsInner struct {
 	Key *string `json:"key,omitempty"`
 	Label *string `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _NextStepsResourceFindingsInner NextStepsResourceFindingsInner
 
 // NewNextStepsResourceFindingsInner instantiates a new NextStepsResourceFindingsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -120,7 +123,34 @@ func (o NextStepsResourceFindingsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *NextStepsResourceFindingsInner) UnmarshalJSON(data []byte) (err error) {
+	varNextStepsResourceFindingsInner := _NextStepsResourceFindingsInner{}
+
+	err = json.Unmarshal(data, &varNextStepsResourceFindingsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = NextStepsResourceFindingsInner(varNextStepsResourceFindingsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableNextStepsResourceFindingsInner struct {

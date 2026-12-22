@@ -25,7 +25,10 @@ type ImpersonationAnalyzeResponseReasonsInner struct {
 	Weight *int32 `json:"weight,omitempty"`
 	// The one value the reason is about: the matched display name, the imitated domain, the domain age in days. Domains are lowercase, an IDN in Punycode.
 	Detail NullableString `json:"detail,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImpersonationAnalyzeResponseReasonsInner ImpersonationAnalyzeResponseReasonsInner
 
 // NewImpersonationAnalyzeResponseReasonsInner instantiates a new ImpersonationAnalyzeResponseReasonsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o ImpersonationAnalyzeResponseReasonsInner) ToMap() (map[string]interface{
 	if o.Detail.IsSet() {
 		toSerialize["detail"] = o.Detail.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImpersonationAnalyzeResponseReasonsInner) UnmarshalJSON(data []byte) (err error) {
+	varImpersonationAnalyzeResponseReasonsInner := _ImpersonationAnalyzeResponseReasonsInner{}
+
+	err = json.Unmarshal(data, &varImpersonationAnalyzeResponseReasonsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImpersonationAnalyzeResponseReasonsInner(varImpersonationAnalyzeResponseReasonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "weight")
+		delete(additionalProperties, "detail")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImpersonationAnalyzeResponseReasonsInner struct {

@@ -22,7 +22,10 @@ type DmarcSourceResourceDispositions struct {
 	None *int32 `json:"none,omitempty"`
 	Quarantine *int32 `json:"quarantine,omitempty"`
 	Reject *int32 `json:"reject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DmarcSourceResourceDispositions DmarcSourceResourceDispositions
 
 // NewDmarcSourceResourceDispositions instantiates a new DmarcSourceResourceDispositions object
 // This constructor will assign default values to properties that have it defined,
@@ -156,7 +159,35 @@ func (o DmarcSourceResourceDispositions) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Reject) {
 		toSerialize["reject"] = o.Reject
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DmarcSourceResourceDispositions) UnmarshalJSON(data []byte) (err error) {
+	varDmarcSourceResourceDispositions := _DmarcSourceResourceDispositions{}
+
+	err = json.Unmarshal(data, &varDmarcSourceResourceDispositions)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DmarcSourceResourceDispositions(varDmarcSourceResourceDispositions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "none")
+		delete(additionalProperties, "quarantine")
+		delete(additionalProperties, "reject")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDmarcSourceResourceDispositions struct {

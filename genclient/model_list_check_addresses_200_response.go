@@ -20,7 +20,10 @@ var _ MappedNullable = &ListCheckAddresses200Response{}
 // ListCheckAddresses200Response struct for ListCheckAddresses200Response
 type ListCheckAddresses200Response struct {
 	Addresses []DeliverabilityAddressResource `json:"addresses,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCheckAddresses200Response ListCheckAddresses200Response
 
 // NewListCheckAddresses200Response instantiates a new ListCheckAddresses200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -84,7 +87,33 @@ func (o ListCheckAddresses200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Addresses) {
 		toSerialize["addresses"] = o.Addresses
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCheckAddresses200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCheckAddresses200Response := _ListCheckAddresses200Response{}
+
+	err = json.Unmarshal(data, &varListCheckAddresses200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCheckAddresses200Response(varListCheckAddresses200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "addresses")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCheckAddresses200Response struct {

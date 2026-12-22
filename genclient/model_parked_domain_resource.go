@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -36,6 +35,7 @@ type ParkedDomainResource struct {
 	Forgeable NullableParkedDomainResourceForgeable `json:"forgeable,omitempty"`
 	// When we last crawled the domain. Null while status is pending.
 	CheckedAt NullableString `json:"checked_at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ParkedDomainResource ParkedDomainResource
@@ -370,6 +370,11 @@ func (o ParkedDomainResource) ToMap() (map[string]interface{}, error) {
 	if o.CheckedAt.IsSet() {
 		toSerialize["checked_at"] = o.CheckedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -399,15 +404,27 @@ func (o *ParkedDomainResource) UnmarshalJSON(data []byte) (err error) {
 
 	varParkedDomainResource := _ParkedDomainResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varParkedDomainResource)
+	err = json.Unmarshal(data, &varParkedDomainResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ParkedDomainResource(varParkedDomainResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "parked")
+		delete(additionalProperties, "resolves")
+		delete(additionalProperties, "network")
+		delete(additionalProperties, "signals")
+		delete(additionalProperties, "forgeable")
+		delete(additionalProperties, "checked_at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

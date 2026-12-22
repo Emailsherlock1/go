@@ -21,7 +21,10 @@ var _ MappedNullable = &ParkedDomainResourceSignalsInner{}
 type ParkedDomainResourceSignalsInner struct {
 	Type *string `json:"type,omitempty"`
 	Value *string `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ParkedDomainResourceSignalsInner ParkedDomainResourceSignalsInner
 
 // NewParkedDomainResourceSignalsInner instantiates a new ParkedDomainResourceSignalsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -120,7 +123,34 @@ func (o ParkedDomainResourceSignalsInner) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ParkedDomainResourceSignalsInner) UnmarshalJSON(data []byte) (err error) {
+	varParkedDomainResourceSignalsInner := _ParkedDomainResourceSignalsInner{}
+
+	err = json.Unmarshal(data, &varParkedDomainResourceSignalsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ParkedDomainResourceSignalsInner(varParkedDomainResourceSignalsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableParkedDomainResourceSignalsInner struct {

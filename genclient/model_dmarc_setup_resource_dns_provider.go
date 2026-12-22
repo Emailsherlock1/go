@@ -22,7 +22,10 @@ type DmarcSetupResourceDnsProvider struct {
 	// The company that runs the nameservers, or null when we cannot name it.
 	Name NullableString `json:"name,omitempty"`
 	Nameservers []string `json:"nameservers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DmarcSetupResourceDnsProvider DmarcSetupResourceDnsProvider
 
 // NewDmarcSetupResourceDnsProvider instantiates a new DmarcSetupResourceDnsProvider object
 // This constructor will assign default values to properties that have it defined,
@@ -131,7 +134,34 @@ func (o DmarcSetupResourceDnsProvider) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Nameservers) {
 		toSerialize["nameservers"] = o.Nameservers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DmarcSetupResourceDnsProvider) UnmarshalJSON(data []byte) (err error) {
+	varDmarcSetupResourceDnsProvider := _DmarcSetupResourceDnsProvider{}
+
+	err = json.Unmarshal(data, &varDmarcSetupResourceDnsProvider)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DmarcSetupResourceDnsProvider(varDmarcSetupResourceDnsProvider)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "nameservers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDmarcSetupResourceDnsProvider struct {

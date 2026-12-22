@@ -22,7 +22,10 @@ type NextStepsResourceUnalignedSourcesInnerDkimRecordsInner struct {
 	Type *string `json:"type,omitempty"`
 	Name *string `json:"name,omitempty"`
 	Value *string `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _NextStepsResourceUnalignedSourcesInnerDkimRecordsInner NextStepsResourceUnalignedSourcesInnerDkimRecordsInner
 
 // NewNextStepsResourceUnalignedSourcesInnerDkimRecordsInner instantiates a new NextStepsResourceUnalignedSourcesInnerDkimRecordsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -156,7 +159,35 @@ func (o NextStepsResourceUnalignedSourcesInnerDkimRecordsInner) ToMap() (map[str
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *NextStepsResourceUnalignedSourcesInnerDkimRecordsInner) UnmarshalJSON(data []byte) (err error) {
+	varNextStepsResourceUnalignedSourcesInnerDkimRecordsInner := _NextStepsResourceUnalignedSourcesInnerDkimRecordsInner{}
+
+	err = json.Unmarshal(data, &varNextStepsResourceUnalignedSourcesInnerDkimRecordsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = NextStepsResourceUnalignedSourcesInnerDkimRecordsInner(varNextStepsResourceUnalignedSourcesInnerDkimRecordsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableNextStepsResourceUnalignedSourcesInnerDkimRecordsInner struct {
