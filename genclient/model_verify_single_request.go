@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -27,6 +26,7 @@ type VerifySingleRequest struct {
 	Mode NullableString `json:"mode,omitempty"`
 	// Return immediately without waiting for the live SMTP probe. The address is checked at DNS/MX depth; when a mailbox probe is still needed the response carries reason \"verification_pending\" while the SMTP check runs in the background. To read the verdict, call this endpoint again for the same address after roughly 1 to 3 seconds: the follow-up is a cache hit with the resolved result. Keep polling until reason is no longer \"verification_pending\". Each call is billed (standard verify is free on a paid plan, so polling costs nothing there). Billing is otherwise unchanged: async only changes when the result is delivered, not what you pay, so enhanced mode still runs its catch-all probe in the background and is billed at the enhanced rate. For large async batches, prefer POST /v1/verify/jobs, which returns a job id you poll with GET /v1/verify/jobs/{id} and whose status polls are free. Ignored for quick mode (already DNS-only). Default false.
 	Async NullableBool `json:"async,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifySingleRequest VerifySingleRequest
@@ -178,6 +178,11 @@ func (o VerifySingleRequest) ToMap() (map[string]interface{}, error) {
 	if o.Async.IsSet() {
 		toSerialize["async"] = o.Async.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -205,15 +210,22 @@ func (o *VerifySingleRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifySingleRequest := _VerifySingleRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifySingleRequest)
+	err = json.Unmarshal(data, &varVerifySingleRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifySingleRequest(varVerifySingleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "async")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

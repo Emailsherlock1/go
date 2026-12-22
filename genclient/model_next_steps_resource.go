@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -28,6 +27,7 @@ type NextStepsResource struct {
 	UnalignedSources []NextStepsResourceUnalignedSourcesInner `json:"unaligned_sources"`
 	// The Fix Guide scan's open findings for the domain, worst first.
 	Findings []NextStepsResourceFindingsInner `json:"findings"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _NextStepsResource NextStepsResource
@@ -208,6 +208,11 @@ func (o NextStepsResource) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["unaligned_sources"] = o.UnalignedSources
 	toSerialize["findings"] = o.Findings
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -238,15 +243,24 @@ func (o *NextStepsResource) UnmarshalJSON(data []byte) (err error) {
 
 	varNextStepsResource := _NextStepsResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varNextStepsResource)
+	err = json.Unmarshal(data, &varNextStepsResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = NextStepsResource(varNextStepsResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "policy")
+		delete(additionalProperties, "ladder")
+		delete(additionalProperties, "unaligned_sources")
+		delete(additionalProperties, "findings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

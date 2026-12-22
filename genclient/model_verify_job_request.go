@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -23,6 +22,7 @@ var _ MappedNullable = &VerifyJobRequest{}
 type VerifyJobRequest struct {
 	// The addresses to verify. Non-empty, capped at the job limit (10000).
 	Emails []string `json:"emails"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyJobRequest VerifyJobRequest
@@ -80,6 +80,11 @@ func (o VerifyJobRequest) MarshalJSON() ([]byte, error) {
 func (o VerifyJobRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["emails"] = o.Emails
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *VerifyJobRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyJobRequest := _VerifyJobRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyJobRequest)
+	err = json.Unmarshal(data, &varVerifyJobRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyJobRequest(varVerifyJobRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "emails")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

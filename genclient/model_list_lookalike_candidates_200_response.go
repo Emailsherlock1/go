@@ -36,7 +36,10 @@ type ListLookalikeCandidates200Response struct {
 	// How many candidates the list holds.
 	Count *int32 `json:"count,omitempty"`
 	Candidates []LookalikeCandidateResource `json:"candidates,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLookalikeCandidates200Response ListLookalikeCandidates200Response
 
 // NewListLookalikeCandidates200Response instantiates a new ListLookalikeCandidates200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -390,7 +393,41 @@ func (o ListLookalikeCandidates200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Candidates) {
 		toSerialize["candidates"] = o.Candidates
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLookalikeCandidates200Response) UnmarshalJSON(data []byte) (err error) {
+	varListLookalikeCandidates200Response := _ListLookalikeCandidates200Response{}
+
+	err = json.Unmarshal(data, &varListLookalikeCandidates200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLookalikeCandidates200Response(varListLookalikeCandidates200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "watched_count")
+		delete(additionalProperties, "evidence_unlocked")
+		delete(additionalProperties, "evidence_note")
+		delete(additionalProperties, "dashboard_url")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "candidates")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLookalikeCandidates200Response struct {

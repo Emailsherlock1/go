@@ -21,7 +21,10 @@ var _ MappedNullable = &NextStepsResourcePolicy{}
 type NextStepsResourcePolicy struct {
 	Tag *string `json:"tag,omitempty"`
 	Value NullableString `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _NextStepsResourcePolicy NextStepsResourcePolicy
 
 // NewNextStepsResourcePolicy instantiates a new NextStepsResourcePolicy object
 // This constructor will assign default values to properties that have it defined,
@@ -130,7 +133,34 @@ func (o NextStepsResourcePolicy) ToMap() (map[string]interface{}, error) {
 	if o.Value.IsSet() {
 		toSerialize["value"] = o.Value.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *NextStepsResourcePolicy) UnmarshalJSON(data []byte) (err error) {
+	varNextStepsResourcePolicy := _NextStepsResourcePolicy{}
+
+	err = json.Unmarshal(data, &varNextStepsResourcePolicy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = NextStepsResourcePolicy(varNextStepsResourcePolicy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tag")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableNextStepsResourcePolicy struct {

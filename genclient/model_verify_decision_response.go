@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -25,6 +24,7 @@ type VerifyDecisionResponse struct {
 	Recommendation string `json:"recommendation"`
 	// Signals that drove the recommendation. Values correspond to VerifyReason identifiers, plus quota_exhausted on an Email-Guard degrade response (see the degraded flag).
 	Reasons []string `json:"reasons"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyDecisionResponse VerifyDecisionResponse
@@ -108,6 +108,11 @@ func (o VerifyDecisionResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["recommendation"] = o.Recommendation
 	toSerialize["reasons"] = o.Reasons
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *VerifyDecisionResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyDecisionResponse := _VerifyDecisionResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyDecisionResponse)
+	err = json.Unmarshal(data, &varVerifyDecisionResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyDecisionResponse(varVerifyDecisionResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "recommendation")
+		delete(additionalProperties, "reasons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

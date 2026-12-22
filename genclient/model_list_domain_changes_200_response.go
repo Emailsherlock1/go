@@ -29,7 +29,10 @@ type ListDomainChanges200Response struct {
 	// The offset of the next page. Null on the last page, and past the offset limit of 100000.
 	NextOffset NullableInt32 `json:"next_offset,omitempty"`
 	Changes []DomainChangeResource `json:"changes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListDomainChanges200Response ListDomainChanges200Response
 
 // NewListDomainChanges200Response instantiates a new ListDomainChanges200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -323,7 +326,39 @@ func (o ListDomainChanges200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Changes) {
 		toSerialize["changes"] = o.Changes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListDomainChanges200Response) UnmarshalJSON(data []byte) (err error) {
+	varListDomainChanges200Response := _ListDomainChanges200Response{}
+
+	err = json.Unmarshal(data, &varListDomainChanges200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListDomainChanges200Response(varListDomainChanges200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "history_from")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "offset")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "next_offset")
+		delete(additionalProperties, "changes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListDomainChanges200Response struct {

@@ -26,7 +26,10 @@ type TlsRptReportResourcePoliciesInner struct {
 	FailureCount *int32 `json:"failure_count,omitempty"`
 	// The failure entries as the reporter sent them.
 	FailureDetails []map[string]interface{} `json:"failure_details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TlsRptReportResourcePoliciesInner TlsRptReportResourcePoliciesInner
 
 // NewTlsRptReportResourcePoliciesInner instantiates a new TlsRptReportResourcePoliciesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -285,7 +288,38 @@ func (o TlsRptReportResourcePoliciesInner) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.FailureDetails) {
 		toSerialize["failure_details"] = o.FailureDetails
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TlsRptReportResourcePoliciesInner) UnmarshalJSON(data []byte) (err error) {
+	varTlsRptReportResourcePoliciesInner := _TlsRptReportResourcePoliciesInner{}
+
+	err = json.Unmarshal(data, &varTlsRptReportResourcePoliciesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TlsRptReportResourcePoliciesInner(varTlsRptReportResourcePoliciesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "mx_hosts")
+		delete(additionalProperties, "success_count")
+		delete(additionalProperties, "failure_count")
+		delete(additionalProperties, "failure_details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTlsRptReportResourcePoliciesInner struct {

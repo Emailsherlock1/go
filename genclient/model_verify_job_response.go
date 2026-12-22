@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -34,6 +33,7 @@ type VerifyJobResponse struct {
 	ExpiresAt string `json:"expires_at"`
 	// One entry per submitted address, in order. Present only when status is completed. Entries are verify results, or per-item errors ({email, error}) for addresses that could not be processed. error is invalid_email (not a valid address, never charged), verify_unavailable (the address could not be verified, credits charged for it are refunded) or account_suspended (the account was suspended while the job ran, so the address was never checked and credits charged for it are refunded).
 	Results []map[string]interface{} `json:"results,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyJobResponse VerifyJobResponse
@@ -257,6 +257,11 @@ func (o VerifyJobResponse) ToMap() (map[string]interface{}, error) {
 	if o.Results != nil {
 		toSerialize["results"] = o.Results
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -289,15 +294,26 @@ func (o *VerifyJobResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyJobResponse := _VerifyJobResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyJobResponse)
+	err = json.Unmarshal(data, &varVerifyJobResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyJobResponse(varVerifyJobResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "progress")
+		delete(additionalProperties, "created_at")
+		delete(additionalProperties, "expires_at")
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

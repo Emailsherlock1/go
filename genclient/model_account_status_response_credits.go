@@ -23,7 +23,10 @@ type AccountStatusResponseCredits struct {
 	Total *int32 `json:"total,omitempty"`
 	Purchased *int32 `json:"purchased,omitempty"`
 	Gifted *int32 `json:"gifted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AccountStatusResponseCredits AccountStatusResponseCredits
 
 // NewAccountStatusResponseCredits instantiates a new AccountStatusResponseCredits object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AccountStatusResponseCredits) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Gifted) {
 		toSerialize["gifted"] = o.Gifted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AccountStatusResponseCredits) UnmarshalJSON(data []byte) (err error) {
+	varAccountStatusResponseCredits := _AccountStatusResponseCredits{}
+
+	err = json.Unmarshal(data, &varAccountStatusResponseCredits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AccountStatusResponseCredits(varAccountStatusResponseCredits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "purchased")
+		delete(additionalProperties, "gifted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAccountStatusResponseCredits struct {

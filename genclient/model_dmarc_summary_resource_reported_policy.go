@@ -22,7 +22,10 @@ type DmarcSummaryResourceReportedPolicy struct {
 	P *string `json:"p,omitempty"`
 	Sp NullableString `json:"sp,omitempty"`
 	Pct NullableInt32 `json:"pct,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DmarcSummaryResourceReportedPolicy DmarcSummaryResourceReportedPolicy
 
 // NewDmarcSummaryResourceReportedPolicy instantiates a new DmarcSummaryResourceReportedPolicy object
 // This constructor will assign default values to properties that have it defined,
@@ -176,7 +179,35 @@ func (o DmarcSummaryResourceReportedPolicy) ToMap() (map[string]interface{}, err
 	if o.Pct.IsSet() {
 		toSerialize["pct"] = o.Pct.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DmarcSummaryResourceReportedPolicy) UnmarshalJSON(data []byte) (err error) {
+	varDmarcSummaryResourceReportedPolicy := _DmarcSummaryResourceReportedPolicy{}
+
+	err = json.Unmarshal(data, &varDmarcSummaryResourceReportedPolicy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DmarcSummaryResourceReportedPolicy(varDmarcSummaryResourceReportedPolicy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "p")
+		delete(additionalProperties, "sp")
+		delete(additionalProperties, "pct")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDmarcSummaryResourceReportedPolicy struct {

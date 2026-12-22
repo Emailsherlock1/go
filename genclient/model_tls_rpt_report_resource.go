@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -37,6 +36,7 @@ type TlsRptReportResource struct {
 	FailureCount int32 `json:"failure_count"`
 	// The policies the reporter applied, each with its own counts.
 	Policies []TlsRptReportResourcePoliciesInner `json:"policies"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TlsRptReportResource TlsRptReportResource
@@ -276,6 +276,11 @@ func (o TlsRptReportResource) ToMap() (map[string]interface{}, error) {
 	toSerialize["success_count"] = o.SuccessCount
 	toSerialize["failure_count"] = o.FailureCount
 	toSerialize["policies"] = o.Policies
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -310,15 +315,27 @@ func (o *TlsRptReportResource) UnmarshalJSON(data []byte) (err error) {
 
 	varTlsRptReportResource := _TlsRptReportResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTlsRptReportResource)
+	err = json.Unmarshal(data, &varTlsRptReportResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TlsRptReportResource(varTlsRptReportResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "reporter")
+		delete(additionalProperties, "report_id")
+		delete(additionalProperties, "date_begin")
+		delete(additionalProperties, "date_end")
+		delete(additionalProperties, "success_count")
+		delete(additionalProperties, "failure_count")
+		delete(additionalProperties, "policies")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

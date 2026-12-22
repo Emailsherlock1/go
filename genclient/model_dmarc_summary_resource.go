@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -43,6 +42,7 @@ type DmarcSummaryResource struct {
 	// When the latest report arrived, or null if none has.
 	LastReceivedAt NullableString `json:"last_received_at,omitempty"`
 	ReportedPolicy NullableDmarcSummaryResourceReportedPolicy `json:"reported_policy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DmarcSummaryResource DmarcSummaryResource
@@ -443,6 +443,11 @@ func (o DmarcSummaryResource) ToMap() (map[string]interface{}, error) {
 	if o.ReportedPolicy.IsSet() {
 		toSerialize["reported_policy"] = o.ReportedPolicy.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -478,15 +483,31 @@ func (o *DmarcSummaryResource) UnmarshalJSON(data []byte) (err error) {
 
 	varDmarcSummaryResource := _DmarcSummaryResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDmarcSummaryResource)
+	err = json.Unmarshal(data, &varDmarcSummaryResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DmarcSummaryResource(varDmarcSummaryResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "range_days")
+		delete(additionalProperties, "message_count")
+		delete(additionalProperties, "aligned_messages")
+		delete(additionalProperties, "aligned_pct")
+		delete(additionalProperties, "source_count")
+		delete(additionalProperties, "known_source_count")
+		delete(additionalProperties, "unknown_source_count")
+		delete(additionalProperties, "new_source_count")
+		delete(additionalProperties, "failing_source_count")
+		delete(additionalProperties, "last_received_at")
+		delete(additionalProperties, "reported_policy")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

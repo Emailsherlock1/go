@@ -28,7 +28,10 @@ type ListTlsRptReports200Response struct {
 	// The offset of the next page. Null on the last page, and past the offset limit of 100000.
 	NextOffset NullableInt32 `json:"next_offset,omitempty"`
 	Reports []TlsRptReportResource `json:"reports,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTlsRptReports200Response ListTlsRptReports200Response
 
 // NewListTlsRptReports200Response instantiates a new ListTlsRptReports200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -312,7 +315,39 @@ func (o ListTlsRptReports200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Reports) {
 		toSerialize["reports"] = o.Reports
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTlsRptReports200Response) UnmarshalJSON(data []byte) (err error) {
+	varListTlsRptReports200Response := _ListTlsRptReports200Response{}
+
+	err = json.Unmarshal(data, &varListTlsRptReports200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTlsRptReports200Response(varListTlsRptReports200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "range_days")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "offset")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "next_offset")
+		delete(additionalProperties, "reports")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTlsRptReports200Response struct {

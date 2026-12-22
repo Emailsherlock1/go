@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -25,6 +24,7 @@ type BatchItemError struct {
 	Email NullableString `json:"email,omitempty"`
 	// Why this address could not be processed.
 	Error string `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BatchItemError BatchItemError
@@ -127,6 +127,11 @@ func (o BatchItemError) ToMap() (map[string]interface{}, error) {
 		toSerialize["email"] = o.Email.Get()
 	}
 	toSerialize["error"] = o.Error
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -154,15 +159,21 @@ func (o *BatchItemError) UnmarshalJSON(data []byte) (err error) {
 
 	varBatchItemError := _BatchItemError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBatchItemError)
+	err = json.Unmarshal(data, &varBatchItemError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BatchItemError(varBatchItemError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

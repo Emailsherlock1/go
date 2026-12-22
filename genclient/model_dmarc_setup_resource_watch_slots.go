@@ -21,7 +21,10 @@ var _ MappedNullable = &DmarcSetupResourceWatchSlots{}
 type DmarcSetupResourceWatchSlots struct {
 	Used *int32 `json:"used,omitempty"`
 	Max NullableInt32 `json:"max,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DmarcSetupResourceWatchSlots DmarcSetupResourceWatchSlots
 
 // NewDmarcSetupResourceWatchSlots instantiates a new DmarcSetupResourceWatchSlots object
 // This constructor will assign default values to properties that have it defined,
@@ -130,7 +133,34 @@ func (o DmarcSetupResourceWatchSlots) ToMap() (map[string]interface{}, error) {
 	if o.Max.IsSet() {
 		toSerialize["max"] = o.Max.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DmarcSetupResourceWatchSlots) UnmarshalJSON(data []byte) (err error) {
+	varDmarcSetupResourceWatchSlots := _DmarcSetupResourceWatchSlots{}
+
+	err = json.Unmarshal(data, &varDmarcSetupResourceWatchSlots)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DmarcSetupResourceWatchSlots(varDmarcSetupResourceWatchSlots)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "used")
+		delete(additionalProperties, "max")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDmarcSetupResourceWatchSlots struct {

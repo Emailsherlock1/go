@@ -21,7 +21,10 @@ var _ MappedNullable = &VerifyJobResponseProgress{}
 type VerifyJobResponseProgress struct {
 	Total *int32 `json:"total,omitempty"`
 	Done *int32 `json:"done,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _VerifyJobResponseProgress VerifyJobResponseProgress
 
 // NewVerifyJobResponseProgress instantiates a new VerifyJobResponseProgress object
 // This constructor will assign default values to properties that have it defined,
@@ -120,7 +123,34 @@ func (o VerifyJobResponseProgress) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Done) {
 		toSerialize["done"] = o.Done
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *VerifyJobResponseProgress) UnmarshalJSON(data []byte) (err error) {
+	varVerifyJobResponseProgress := _VerifyJobResponseProgress{}
+
+	err = json.Unmarshal(data, &varVerifyJobResponseProgress)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VerifyJobResponseProgress(varVerifyJobResponseProgress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "done")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVerifyJobResponseProgress struct {

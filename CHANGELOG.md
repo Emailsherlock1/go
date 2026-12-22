@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0
+
+### Fixed
+
+- A response field this SDK version does not know no longer fails the call. From 0.3.0 to 0.7.0 every generated model refused an unknown key, so one field the API added after a release turned each response of that model into an `*APIError` with `Code` `invalid_response` (for example `json: unknown field "mx_checked"` on `es.Verify.Single`). The key now lands in the model's new `AdditionalProperties` map.
+
+### Changed
+
+- The raw client in `genclient` is regenerated with `disallowAdditionalPropertiesIfNotPresent: false`: every model gains an `AdditionalProperties map[string]interface{}` field, which `ToMap()` and `MarshalJSON()` write back out. A response that misses a required field or carries a wrong type still returns `invalid_response`.
+
 ## 0.7.0
 
 ### Added

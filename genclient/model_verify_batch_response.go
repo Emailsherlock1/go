@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -23,6 +22,7 @@ var _ MappedNullable = &VerifyBatchResponse{}
 type VerifyBatchResponse struct {
 	// One entry per submitted address, in order. Each entry is a verify result, or a per-item error for an address that could not be processed.
 	Results []VerifyBatchResponseResultsInner `json:"results"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyBatchResponse VerifyBatchResponse
@@ -80,6 +80,11 @@ func (o VerifyBatchResponse) MarshalJSON() ([]byte, error) {
 func (o VerifyBatchResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["results"] = o.Results
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *VerifyBatchResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyBatchResponse := _VerifyBatchResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyBatchResponse)
+	err = json.Unmarshal(data, &varVerifyBatchResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyBatchResponse(varVerifyBatchResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

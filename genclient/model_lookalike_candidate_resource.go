@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -39,6 +38,7 @@ type LookalikeCandidateResource struct {
 	Signals []string `json:"signals"`
 	// True when the domain forwards to one of your own domains. Such a domain is most likely yours, and the dashboard lists it apart from the findings.
 	ForwardsToBrand bool `json:"forwards_to_brand"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LookalikeCandidateResource LookalikeCandidateResource
@@ -361,6 +361,11 @@ func (o LookalikeCandidateResource) ToMap() (map[string]interface{}, error) {
 	toSerialize["summary"] = o.Summary
 	toSerialize["signals"] = o.Signals
 	toSerialize["forwards_to_brand"] = o.ForwardsToBrand
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -393,15 +398,28 @@ func (o *LookalikeCandidateResource) UnmarshalJSON(data []byte) (err error) {
 
 	varLookalikeCandidateResource := _LookalikeCandidateResource{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLookalikeCandidateResource)
+	err = json.Unmarshal(data, &varLookalikeCandidateResource)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LookalikeCandidateResource(varLookalikeCandidateResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "display_domain")
+		delete(additionalProperties, "risk_score")
+		delete(additionalProperties, "risk_band")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "threat")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "signals")
+		delete(additionalProperties, "forwards_to_brand")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

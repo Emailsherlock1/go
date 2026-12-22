@@ -25,7 +25,10 @@ type AccountStatusResponseRateLimit struct {
 	Remaining *int32 `json:"remaining,omitempty"`
 	// Unix timestamp when the window frees up.
 	Reset *int32 `json:"reset,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AccountStatusResponseRateLimit AccountStatusResponseRateLimit
 
 // NewAccountStatusResponseRateLimit instantiates a new AccountStatusResponseRateLimit object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o AccountStatusResponseRateLimit) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Reset) {
 		toSerialize["reset"] = o.Reset
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AccountStatusResponseRateLimit) UnmarshalJSON(data []byte) (err error) {
+	varAccountStatusResponseRateLimit := _AccountStatusResponseRateLimit{}
+
+	err = json.Unmarshal(data, &varAccountStatusResponseRateLimit)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AccountStatusResponseRateLimit(varAccountStatusResponseRateLimit)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "remaining")
+		delete(additionalProperties, "reset")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAccountStatusResponseRateLimit struct {

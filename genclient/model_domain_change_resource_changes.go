@@ -23,7 +23,10 @@ type DomainChangeResourceChanges struct {
 	Removed []map[string]interface{} `json:"removed,omitempty"`
 	AddedCount *int32 `json:"added_count,omitempty"`
 	RemovedCount *int32 `json:"removed_count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DomainChangeResourceChanges DomainChangeResourceChanges
 
 // NewDomainChangeResourceChanges instantiates a new DomainChangeResourceChanges object
 // This constructor will assign default values to properties that have it defined,
@@ -192,7 +195,36 @@ func (o DomainChangeResourceChanges) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RemovedCount) {
 		toSerialize["removed_count"] = o.RemovedCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DomainChangeResourceChanges) UnmarshalJSON(data []byte) (err error) {
+	varDomainChangeResourceChanges := _DomainChangeResourceChanges{}
+
+	err = json.Unmarshal(data, &varDomainChangeResourceChanges)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DomainChangeResourceChanges(varDomainChangeResourceChanges)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "added")
+		delete(additionalProperties, "removed")
+		delete(additionalProperties, "added_count")
+		delete(additionalProperties, "removed_count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDomainChangeResourceChanges struct {

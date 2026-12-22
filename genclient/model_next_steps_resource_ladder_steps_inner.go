@@ -25,7 +25,10 @@ type NextStepsResourceLadderStepsInner struct {
 	Description *string `json:"description,omitempty"`
 	// edit: this step is a change to your DNS. done: that change is made. null: no DNS change.
 	Dns NullableString `json:"dns,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _NextStepsResourceLadderStepsInner NextStepsResourceLadderStepsInner
 
 // NewNextStepsResourceLadderStepsInner instantiates a new NextStepsResourceLadderStepsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -239,7 +242,37 @@ func (o NextStepsResourceLadderStepsInner) ToMap() (map[string]interface{}, erro
 	if o.Dns.IsSet() {
 		toSerialize["dns"] = o.Dns.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *NextStepsResourceLadderStepsInner) UnmarshalJSON(data []byte) (err error) {
+	varNextStepsResourceLadderStepsInner := _NextStepsResourceLadderStepsInner{}
+
+	err = json.Unmarshal(data, &varNextStepsResourceLadderStepsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = NextStepsResourceLadderStepsInner(varNextStepsResourceLadderStepsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "dns")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableNextStepsResourceLadderStepsInner struct {

@@ -25,7 +25,10 @@ type NextStepsResourceLadder struct {
 	// True only while reports keep arriving, enough mail has been observed and no source that authenticates for the domain falls short of DMARC.
 	ReadyForNextPolicy *bool `json:"ready_for_next_policy,omitempty"`
 	Steps []NextStepsResourceLadderStepsInner `json:"steps,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _NextStepsResourceLadder NextStepsResourceLadder
 
 // NewNextStepsResourceLadder instantiates a new NextStepsResourceLadder object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o NextStepsResourceLadder) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Steps) {
 		toSerialize["steps"] = o.Steps
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *NextStepsResourceLadder) UnmarshalJSON(data []byte) (err error) {
+	varNextStepsResourceLadder := _NextStepsResourceLadder{}
+
+	err = json.Unmarshal(data, &varNextStepsResourceLadder)
+
+	if err != nil {
+		return err
+	}
+
+	*o = NextStepsResourceLadder(varNextStepsResourceLadder)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "done")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "next_policy")
+		delete(additionalProperties, "ready_for_next_policy")
+		delete(additionalProperties, "steps")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableNextStepsResourceLadder struct {

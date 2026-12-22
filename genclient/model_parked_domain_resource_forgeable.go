@@ -25,7 +25,10 @@ type ParkedDomainResourceForgeable struct {
 	NullMx NullableBool `json:"null_mx,omitempty"`
 	// The DMARC policy that applies to the domain is quarantine or reject. Several DMARC records count as none, as receivers read them.
 	DmarcEnforced NullableBool `json:"dmarc_enforced,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ParkedDomainResourceForgeable ParkedDomainResourceForgeable
 
 // NewParkedDomainResourceForgeable instantiates a new ParkedDomainResourceForgeable object
 // This constructor will assign default values to properties that have it defined,
@@ -189,7 +192,35 @@ func (o ParkedDomainResourceForgeable) ToMap() (map[string]interface{}, error) {
 	if o.DmarcEnforced.IsSet() {
 		toSerialize["dmarc_enforced"] = o.DmarcEnforced.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ParkedDomainResourceForgeable) UnmarshalJSON(data []byte) (err error) {
+	varParkedDomainResourceForgeable := _ParkedDomainResourceForgeable{}
+
+	err = json.Unmarshal(data, &varParkedDomainResourceForgeable)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ParkedDomainResourceForgeable(varParkedDomainResourceForgeable)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spf_only_fail_all")
+		delete(additionalProperties, "null_mx")
+		delete(additionalProperties, "dmarc_enforced")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableParkedDomainResourceForgeable struct {

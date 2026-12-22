@@ -12,7 +12,6 @@ package genclient
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -49,6 +48,7 @@ type GetCheck200Response struct {
 	ForwardedInline bool `json:"forwarded_inline"`
 	// The full audit breakdown, frozen at check time. Additive; new fields may appear.
 	Result map[string]interface{} `json:"result,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetCheck200Response GetCheck200Response
@@ -548,6 +548,11 @@ func (o GetCheck200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Result) {
 		toSerialize["result"] = o.Result
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -582,15 +587,33 @@ func (o *GetCheck200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetCheck200Response := _GetCheck200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetCheck200Response)
+	err = json.Unmarshal(data, &varGetCheck200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetCheck200Response(varGetCheck200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "address_id")
+		delete(additionalProperties, "address_label")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "received_at")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "from_domain")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "sending_ip")
+		delete(additionalProperties, "message_id")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "verdict_band")
+		delete(additionalProperties, "forwarded_inline")
+		delete(additionalProperties, "result")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

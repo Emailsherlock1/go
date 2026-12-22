@@ -25,7 +25,10 @@ type ListChecks200Response struct {
 	// How many rows this page returned.
 	Count *int32 `json:"count,omitempty"`
 	Checks []DeliverabilityCheckResource `json:"checks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListChecks200Response ListChecks200Response
 
 // NewListChecks200Response instantiates a new ListChecks200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ListChecks200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Checks) {
 		toSerialize["checks"] = o.Checks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListChecks200Response) UnmarshalJSON(data []byte) (err error) {
+	varListChecks200Response := _ListChecks200Response{}
+
+	err = json.Unmarshal(data, &varListChecks200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListChecks200Response(varListChecks200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "address_id")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "offset")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "checks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListChecks200Response struct {
