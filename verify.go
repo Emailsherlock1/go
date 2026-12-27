@@ -104,7 +104,7 @@ func (s *GuardService) RecordEvents(ctx context.Context, events []map[string]int
 	if err := s.client.ensureKey(); err != nil {
 		return err
 	}
-	resp, err := s.client.api.GuardAPI.RecordGuardEvents(ctx).
+	_, resp, err := s.client.api.GuardAPI.RecordGuardEvents(ctx).
 		GuardEventsRequest(*genclient.NewGuardEventsRequest(events)).Execute()
 	if resp != nil {
 		s.client.captureMeta(resp.Header)

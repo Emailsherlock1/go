@@ -2,6 +2,7 @@ package emailsherlock
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -426,5 +427,32 @@ func TestClientNotFoundCode(t *testing.T) {
 	apiErr, ok := err.(*APIError)
 	if !ok || apiErr.StatusCode != 404 || apiErr.Code != "client_not_found" {
 		t.Errorf("got %v", err)
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// EM-5698: without WithBaseURL the client calls api.hostsherlock.com, and the
+// 202 of Guard events passes with an empty body as well as with its counts.
+func TestDefaultHostAndGuardAnswers(t *testing.T) {
+	for _, body := range []string{"", `{"accepted":1,"rejected":0}`} {
+		var url string
+		c := New("test-key", WithHTTPClient(&http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			url = r.URL.String()
+			return &http.Response{
+				StatusCode: http.StatusAccepted,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(body)),
+				Request:    r,
+			}, nil
+		})}))
+		if err := c.Guard.RecordEvents(context.Background(), []map[string]interface{}{{"verdict": "disposable"}}); err != nil {
+			t.Fatalf("body %q: unexpected error: %v", body, err)
+		}
+		if url != "https://api.hostsherlock.com/v1/guard/events" {
+			t.Errorf("body %q: called %s", body, url)
+		}
 	}
 }
