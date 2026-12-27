@@ -317,10 +317,14 @@ Read the code from `APIError.Code`.
 
 ```go
 es := emailsherlock.New(key,
-	emailsherlock.WithBaseURL("https://api.emailsherlock.com"),
+	emailsherlock.WithBaseURL("https://api.hostsherlock.com"),
 	emailsherlock.WithHTTPClient(&http.Client{Timeout: 10 * time.Second}),
 )
 ```
+
+## API host
+
+The client calls `https://api.hostsherlock.com` since version 0.9.0. Earlier versions call `https://api.emailsherlock.com`, the API's previous host name. It keeps working until a date we announce separately, so update the SDK before then.
 
 ## License
 

@@ -1,7 +1,7 @@
 /*
 EmailSherlock API
 
-Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is available on the Pro plan and up. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
+Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is open to every account with a confirmed email address, on the free plan too. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The two DMARC setup calls need the header, because a provider account watches no domains itself, and return 400 client_id_required without it. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
 
 API version: 1.0.0
 */
@@ -23,18 +23,25 @@ type ListLookalikeCandidates200Response struct {
 	Domain *string `json:"domain,omitempty"`
 	// The name of the brand that watches the domain.
 	Brand *string `json:"brand,omitempty"`
-	// scanning while the first check of the domain's lookalikes is still running, all_clear once it has finished without a registered lookalike, active when the list holds one.
+	// scanning while the first check of the domain's lookalikes is still running, all_clear once it has finished without a registered lookalike, active when there is one.
 	Status *string `json:"status,omitempty"`
 	// How many lookalike names of the domain we check, registered or not.
 	WatchedCount *int32 `json:"watched_count,omitempty"`
-	// True when the domain has Monitor Premium, which opens the finding page with the evidence for each lookalike on the dashboard.
+	// How many of them are registered.
+	RegisteredCount *int32 `json:"registered_count,omitempty"`
+	// How many of the registered ones have a live mail server, are on a blocklist or were named in a scam or DMARC report.
+	MailCapableCount *int32 `json:"mail_capable_count,omitempty"`
+	// The registered lookalike with the highest risk score, in its ASCII form. Null when none has a score yet, or when all of them forward to one of your own domains.
+	HighestRiskDomain NullableString `json:"highest_risk_domain,omitempty"`
+	// True when the domain has Monitor Premium: candidates then lists every lookalike, and the dashboard opens the evidence for each.
 	EvidenceUnlocked *bool `json:"evidence_unlocked,omitempty"`
-	// Why the evidence is locked. Null when evidence_unlocked is true.
+	// What this answer leaves out without Monitor Premium. Null when evidence_unlocked is true.
 	EvidenceNote NullableString `json:"evidence_note,omitempty"`
 	// The lookalike dashboard of the brand.
 	DashboardUrl *string `json:"dashboard_url,omitempty"`
-	// How many candidates the list holds.
+	// How many candidates the list holds, 0 without Monitor Premium.
 	Count *int32 `json:"count,omitempty"`
+	// Every lookalike of the domain with Monitor Premium, empty without it.
 	Candidates []LookalikeCandidateResource `json:"candidates,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -184,6 +191,112 @@ func (o *ListLookalikeCandidates200Response) HasWatchedCount() bool {
 // SetWatchedCount gets a reference to the given int32 and assigns it to the WatchedCount field.
 func (o *ListLookalikeCandidates200Response) SetWatchedCount(v int32) {
 	o.WatchedCount = &v
+}
+
+// GetRegisteredCount returns the RegisteredCount field value if set, zero value otherwise.
+func (o *ListLookalikeCandidates200Response) GetRegisteredCount() int32 {
+	if o == nil || IsNil(o.RegisteredCount) {
+		var ret int32
+		return ret
+	}
+	return *o.RegisteredCount
+}
+
+// GetRegisteredCountOk returns a tuple with the RegisteredCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListLookalikeCandidates200Response) GetRegisteredCountOk() (*int32, bool) {
+	if o == nil || IsNil(o.RegisteredCount) {
+		return nil, false
+	}
+	return o.RegisteredCount, true
+}
+
+// HasRegisteredCount returns a boolean if a field has been set.
+func (o *ListLookalikeCandidates200Response) HasRegisteredCount() bool {
+	if o != nil && !IsNil(o.RegisteredCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetRegisteredCount gets a reference to the given int32 and assigns it to the RegisteredCount field.
+func (o *ListLookalikeCandidates200Response) SetRegisteredCount(v int32) {
+	o.RegisteredCount = &v
+}
+
+// GetMailCapableCount returns the MailCapableCount field value if set, zero value otherwise.
+func (o *ListLookalikeCandidates200Response) GetMailCapableCount() int32 {
+	if o == nil || IsNil(o.MailCapableCount) {
+		var ret int32
+		return ret
+	}
+	return *o.MailCapableCount
+}
+
+// GetMailCapableCountOk returns a tuple with the MailCapableCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListLookalikeCandidates200Response) GetMailCapableCountOk() (*int32, bool) {
+	if o == nil || IsNil(o.MailCapableCount) {
+		return nil, false
+	}
+	return o.MailCapableCount, true
+}
+
+// HasMailCapableCount returns a boolean if a field has been set.
+func (o *ListLookalikeCandidates200Response) HasMailCapableCount() bool {
+	if o != nil && !IsNil(o.MailCapableCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetMailCapableCount gets a reference to the given int32 and assigns it to the MailCapableCount field.
+func (o *ListLookalikeCandidates200Response) SetMailCapableCount(v int32) {
+	o.MailCapableCount = &v
+}
+
+// GetHighestRiskDomain returns the HighestRiskDomain field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ListLookalikeCandidates200Response) GetHighestRiskDomain() string {
+	if o == nil || IsNil(o.HighestRiskDomain.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.HighestRiskDomain.Get()
+}
+
+// GetHighestRiskDomainOk returns a tuple with the HighestRiskDomain field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ListLookalikeCandidates200Response) GetHighestRiskDomainOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.HighestRiskDomain.Get(), o.HighestRiskDomain.IsSet()
+}
+
+// HasHighestRiskDomain returns a boolean if a field has been set.
+func (o *ListLookalikeCandidates200Response) HasHighestRiskDomain() bool {
+	if o != nil && o.HighestRiskDomain.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetHighestRiskDomain gets a reference to the given NullableString and assigns it to the HighestRiskDomain field.
+func (o *ListLookalikeCandidates200Response) SetHighestRiskDomain(v string) {
+	o.HighestRiskDomain.Set(&v)
+}
+// SetHighestRiskDomainNil sets the value for HighestRiskDomain to be an explicit nil
+func (o *ListLookalikeCandidates200Response) SetHighestRiskDomainNil() {
+	o.HighestRiskDomain.Set(nil)
+}
+
+// UnsetHighestRiskDomain ensures that no value is present for HighestRiskDomain, not even an explicit nil
+func (o *ListLookalikeCandidates200Response) UnsetHighestRiskDomain() {
+	o.HighestRiskDomain.Unset()
 }
 
 // GetEvidenceUnlocked returns the EvidenceUnlocked field value if set, zero value otherwise.
@@ -378,6 +491,15 @@ func (o ListLookalikeCandidates200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.WatchedCount) {
 		toSerialize["watched_count"] = o.WatchedCount
 	}
+	if !IsNil(o.RegisteredCount) {
+		toSerialize["registered_count"] = o.RegisteredCount
+	}
+	if !IsNil(o.MailCapableCount) {
+		toSerialize["mail_capable_count"] = o.MailCapableCount
+	}
+	if o.HighestRiskDomain.IsSet() {
+		toSerialize["highest_risk_domain"] = o.HighestRiskDomain.Get()
+	}
 	if !IsNil(o.EvidenceUnlocked) {
 		toSerialize["evidence_unlocked"] = o.EvidenceUnlocked
 	}
@@ -419,6 +541,9 @@ func (o *ListLookalikeCandidates200Response) UnmarshalJSON(data []byte) (err err
 		delete(additionalProperties, "brand")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "watched_count")
+		delete(additionalProperties, "registered_count")
+		delete(additionalProperties, "mail_capable_count")
+		delete(additionalProperties, "highest_risk_domain")
 		delete(additionalProperties, "evidence_unlocked")
 		delete(additionalProperties, "evidence_note")
 		delete(additionalProperties, "dashboard_url")
